@@ -1,0 +1,658 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f7">
+<title>Paycheck — Salary Calculator</title>
+
+<style>
+:root {
+  --page: #f5f5f7;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --blue: #0071e3;
+  --line: rgba(255,255,255,.12);
+  --shadow: 0 20px 60px rgba(0,0,0,.055);
+}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+               Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nav {
+  max-width: 1120px;
+  height: 54px;
+  margin: auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.brand { font-weight: 700; display: flex; gap: 9px; align-items: center; }
+
+.brand-mark {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  background: #1d1d1f;
+  color: white;
+  border-radius: 8px;
+}
+
+.nav-note { color: var(--muted); }
+
+.hero {
+  text-align: center;
+  padding: 65px 20px 42px;
+}
+
+.eyebrow {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(38px, 6vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -.055em;
+  margin: 17px 0;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 600px;
+  margin: auto;
+}
+
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 0 22px 55px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: .92fr 1.08fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 27px;
+  box-shadow: var(--shadow);
+}
+
+.inputs { padding: 30px; }
+
+.card-heading {
+  font-size: 19px;
+  letter-spacing: -.035em;
+  margin: 0 0 7px;
+}
+
+.subheading {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 27px;
+}
+
+.field { margin-bottom: 22px; }
+
+.field-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #424245;
+}
+
+.hint { font-size: 11px; color: var(--muted); }
+
+.input-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d2d2d7;
+  border-radius: 13px;
+  background: #fbfbfd;
+  overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.input-wrap:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(0,113,227,.12);
+}
+
+.prefix { padding-left: 14px; color: #86868b; }
+
+input, select {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 14px;
+  font: 500 15px -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+}
+
+input { font-variant-numeric: tabular-nums; }
+
+.input-wrap.no-prefix select { padding-left: 14px; }
+
+.field-help {
+  font-size: 11px;
+  color: #86868b;
+  line-height: 1.5;
+  margin: 7px 1px 0;
+}
+
+.result {
+  padding: 32px;
+  color: white;
+  background: linear-gradient(145deg, #171719, #242428 65%, #303037);
+  position: relative;
+  overflow: hidden;
+}
+
+.result::before {
+  content: "";
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  right: -150px;
+  top: -180px;
+  border-radius: 50%;
+  background: rgba(0,113,227,.22);
+}
+
+.result-content { position: relative; z-index: 1; }
+
+.result .card-heading { color: #f5f5f7; }
+.result .subheading { color: #a1a1a6; margin-bottom: 30px; }
+
+.result-label { color: #b8b8be; font-size: 13px; }
+
+.big-number {
+  font-size: clamp(42px, 5vw, 58px);
+  line-height: 1.15;
+  letter-spacing: -.06em;
+  font-weight: 700;
+  margin: 12px 0 8px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.per-month { font-size: 13px; color: #b8b8be; }
+
+.rule { height: 1px; background: var(--line); margin: 27px 0 23px; }
+
+.breakdown { display: grid; gap: 19px; }
+
+.break-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+}
+
+.break-row .name {
+  color: #c4c4ca;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.break-row .value {
+  color: #f5f5f7;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.yearly {
+  color: #8e8e93;
+  font-size: 10px;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.take-home {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.take-home .name, .take-home .value {
+  color: white !important;
+  font-weight: 700 !important;
+}
+
+.bar {
+  height: 8px;
+  background: rgba(255,255,255,.13);
+  border-radius: 100px;
+  overflow: hidden;
+  display: flex;
+  margin: 25px 0 12px;
+}
+
+.bar span { height: 100%; transition: width .2s ease; }
+.bar-net { background: #30d158; }
+.bar-tax { background: #ff9f0a; }
+.bar-deductions { background: #8e8e93; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #b8b8be;
+  font-size: 11px;
+}
+
+.legend span { display: flex; align-items: center; gap: 6px; }
+
+.dot { width: 7px; height: 7px; border-radius: 50%; }
+
+.note {
+  margin: 22px 0 0;
+  color: #a1a1a6;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.info {
+  margin-top: 20px;
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(29,29,31,.09);
+  background: rgba(255,255,255,.6);
+}
+
+.info h2 { font-size: 17px; margin: 0 0 12px; }
+
+.info p, .info li {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.info ol { padding-left: 20px; margin: 10px 0 16px; }
+.info li { margin-bottom: 10px; padding-left: 4px; }
+.info li strong { color: var(--text); }
+
+.formula-caveat {
+  border-top: 1px solid rgba(29,29,31,.09);
+  padding-top: 13px;
+}
+
+footer {
+  text-align: center;
+  padding: 0 20px 30px;
+  color: #86868b;
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .hero { padding: 48px 20px 34px; }
+  .layout { grid-template-columns: 1fr; }
+  .inputs, .result { padding: 25px; border-radius: 23px; }
+  main { padding: 0 16px 40px; }
+  .big-number { font-size: 47px; }
+  .nav { padding: 0 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+
+<body>
+<nav class="nav">
+  <div class="brand">
+    <span class="brand-mark">₹</span>
+    <span>Paycheck</span>
+  </div>
+  <div class="nav-note">India · Salary Calculator</div>
+</nav>
+
+<header class="hero">
+  <div class="eyebrow">Salary, made clear</div>
+  <h1>Know what you take home.</h1>
+  <p>A clearer view of your monthly and yearly salary after estimated tax, EPF and professional tax.</p>
+</header>
+
+<main>
+  <div class="layout">
+
+    <section class="card inputs">
+      <h2 class="card-heading">Your salary details</h2>
+      <p class="subheading">Choose your salary structure and enter your contributions.</p>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="annualSalary">Annual salary</label>
+          <span class="hint" id="salaryTypeHint">CTC · Per year</span>
+        </div>
+        <div class="input-wrap">
+          <span class="prefix">₹</span>
+          <input id="annualSalary" type="number" min="0" step="10000" value="1800000">
+        </div>
+        <p class="field-help">Enter total CTC or annual gross cash according to the selected structure.</p>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="salaryStructure">Salary structure</label>
+        </div>
+        <div class="input-wrap no-prefix">
+          <select id="salaryStructure">
+            <option value="ctc" selected>Total CTC (includes employer EPF)</option>
+            <option value="gross">Annual Gross Cash (excludes employer EPF)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="monthlyEmployeeEpf">Monthly employee EPF</label>
+          <span class="hint">Per month</span>
+        </div>
+        <div class="input-wrap">
+          <span class="prefix">₹</span>
+          <input id="monthlyEmployeeEpf" type="number" min="0" step="100" value="1800">
+        </div>
+      </div>
+
+      <div class="field" id="employerEpfField">
+        <div class="field-top">
+          <label for="monthlyEmployerEpf">Monthly employer EPF</label>
+          <span class="hint">Per month</span>
+        </div>
+        <div class="input-wrap">
+          <span class="prefix">₹</span>
+          <input id="monthlyEmployerEpf" type="number" min="0" step="100" value="1800">
+        </div>
+        <p class="field-help">Included in CTC, but excluded from gross cash available for take-home.</p>
+      </div>
+
+      <div class="field" style="margin-bottom:0">
+        <div class="field-top">
+          <label for="monthlyPt">Monthly professional tax</label>
+          <span class="hint">Per month</span>
+        </div>
+        <div class="input-wrap">
+          <span class="prefix">₹</span>
+          <input id="monthlyPt" type="number" min="0" step="50" value="200">
+        </div>
+      </div>
+    </section>
+
+    <section class="card result" aria-live="polite">
+      <div class="result-content">
+        <h2 class="card-heading">Your estimated take-home</h2>
+        <p class="subheading">Monthly cash flow and annual totals based on your selected salary structure.</p>
+
+        <div class="result-label">Monthly in-hand salary</div>
+        <div class="big-number" id="monthlyInhand">₹0</div>
+        <div class="per-month">Rounded to the nearest rupee</div>
+
+        <div class="rule"></div>
+
+        <div class="breakdown">
+          <div class="break-row">
+            <span class="name">Gross cash
+              <small class="yearly" id="monthlyGrossYear"></small>
+            </span>
+            <span class="value" id="monthlyGross"></span>
+          </div>
+
+          <div class="break-row">
+            <span class="name">Income tax
+              <small class="yearly" id="monthlyTaxYear"></small>
+            </span>
+            <span class="value" id="monthlyTax"></span>
+          </div>
+
+          <div class="break-row">
+            <span class="name">Employee EPF
+              <small class="yearly" id="epfYear"></small>
+            </span>
+            <span class="value" id="epfOut"></span>
+          </div>
+
+          <div class="break-row" id="employerEpfRow">
+            <span class="name">Employer EPF (CTC component)
+              <small class="yearly" id="employerEpfYear"></small>
+            </span>
+            <span class="value" id="employerEpfOut"></span>
+          </div>
+
+          <div class="break-row">
+            <span class="name">Professional tax
+              <small class="yearly" id="ptYear"></small>
+            </span>
+            <span class="value" id="ptOut"></span>
+          </div>
+
+          <div class="break-row take-home">
+            <span class="name">Take-home salary
+              <small class="yearly" id="takeHomeYear"></small>
+            </span>
+            <span class="value" id="takeHomeRow"></span>
+          </div>
+        </div>
+
+        <div class="bar" aria-label="Salary breakdown">
+          <span class="bar-net" id="netBar"></span>
+          <span class="bar-tax" id="taxBar"></span>
+          <span class="bar-deductions" id="deductionBar"></span>
+        </div>
+
+        <div class="legend">
+          <span><i class="dot" style="background:#30d158"></i>Take-home</span>
+          <span><i class="dot" style="background:#ff9f0a"></i>Income tax</span>
+          <span><i class="dot" style="background:#8e8e93"></i>Employee EPF + PT</span>
+        </div>
+
+        <p class="note">Estimate based on your supplied formula. Actual payroll may differ.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="info">
+    <h2>How this estimate works</h2>
+    <p>The calculator follows your Python formula in the following order:</p>
+    <ol>
+      <li><strong>Derive monthly gross cash.</strong> In CTC mode: monthly gross cash = (annual CTC ÷ 12) − monthly employer EPF. In annual gross cash mode: monthly gross cash = annual salary ÷ 12. Employer EPF is not deducted in the second mode.</li>
+      <li><strong>Calculate annual gross cash.</strong> Annual gross cash = monthly gross cash × 12.</li>
+      <li><strong>Apply standard deduction.</strong> Taxable income = max(0, annual gross cash − ₹75,000).</li>
+      <li><strong>Calculate progressive base tax.</strong> The first ₹4,00,000 is taxed at 0%. The portion from ₹4,00,000 to ₹8,00,000 is taxed at 5%; ₹8,00,000 to ₹12,00,000 at 10%; ₹12,00,000 to ₹16,00,000 at 15%; and income above ₹16,00,000 at 20%. Each rate applies only to the income portion within that slab.</li>
+      <li><strong>Add Health and Education Cess.</strong> Annual tax = base tax × 1.04. Monthly tax = annual tax ÷ 12.</li>
+      <li><strong>Calculate take-home.</strong> Monthly in-hand = monthly gross cash − monthly tax − monthly employee EPF − monthly professional tax.</li>
+      <li><strong>Display annual amounts.</strong> Monthly deductions are multiplied by 12 for the yearly breakdown. Monthly in-hand is rounded to the nearest rupee, and yearly take-home is that rounded monthly amount × 12.</li>
+    </ol>
+    <p class="formula-caveat">Note: This calculator implements the exact slab rates and deductions in your supplied formula. It does not independently verify whether these tax rules match the current Indian tax regime.</p>
+  </section>
+</main>
+
+<footer>Designed for clarity · Not a substitute for payroll or tax advice</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const annualSalaryEl = $("annualSalary");
+const salaryStructureEl = $("salaryStructure");
+const employeeEpfEl = $("monthlyEmployeeEpf");
+const employerEpfEl = $("monthlyEmployerEpf");
+const ptEl = $("monthlyPt");
+
+const inr = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0
+});
+
+const money = value => inr.format(Math.round(value));
+
+function readNumber(element) {
+  const value = Number(element.value);
+  return Number.isFinite(value) ? Math.max(0, value) : 0;
+}
+
+// Implements the user's calculate_precise_inhand formula.
+function calculatePreciseInhand(
+  inputSalary,
+  monthlyEmployeeEpf,
+  monthlyEmployerEpf,
+  monthlyPt,
+  isCtcStructure = true
+) {
+  const monthlyGrossCash = isCtcStructure
+    ? (inputSalary / 12) - monthlyEmployerEpf
+    : (inputSalary / 12);
+
+  const annualGrossCash = monthlyGrossCash * 12;
+  const taxableIncome = Math.max(0, annualGrossCash - 75000);
+
+  let baseTax = 0;
+
+  const slabs = [
+    [400000, 800000, 0.05],
+    [800000, 1200000, 0.10],
+    [1200000, 1600000, 0.15],
+    [1600000, Infinity, 0.20]
+  ];
+
+  for (const [low, high, rate] of slabs) {
+    if (taxableIncome > low) {
+      const taxableAmount = Math.min(taxableIncome, high) - low;
+      baseTax += taxableAmount * rate;
+    }
+  }
+
+  const annualTax = baseTax * 1.04;
+  const monthlyTax = annualTax / 12;
+
+  const monthlyInhand =
+    monthlyGrossCash -
+    monthlyTax -
+    monthlyEmployeeEpf -
+    monthlyPt;
+
+  return {
+    monthlyInhand: Math.round(monthlyInhand),
+    monthlyGrossCash,
+    monthlyTax,
+    annualTax
+  };
+}
+
+function update() {
+  const salary = readNumber(annualSalaryEl);
+  const employeeEpf = readNumber(employeeEpfEl);
+  const employerEpf = readNumber(employerEpfEl);
+  const pt = readNumber(ptEl);
+  const isCtc = salaryStructureEl.value === "ctc";
+
+  // Improvement 1: hide employer EPF when salary excludes it.
+  $("employerEpfField").hidden = !isCtc;
+  $("employerEpfRow").hidden = !isCtc;
+
+  const result = calculatePreciseInhand(
+    salary,
+    employeeEpf,
+    employerEpf,
+    pt,
+    isCtc
+  );
+
+  const gross = result.monthlyGrossCash;
+  const tax = result.monthlyTax;
+  const takeHome = result.monthlyInhand;
+
+  // Improvement 2: monthly and yearly values.
+  $("salaryTypeHint").textContent =
+    isCtc ? "CTC · Per year" : "Gross cash · Per year";
+
+  $("monthlyInhand").textContent = money(takeHome);
+
+  $("monthlyGross").textContent = money(gross) + " / month";
+  $("monthlyGrossYear").textContent = money(gross * 12) + " / year";
+
+  $("monthlyTax").textContent = "−" + money(tax) + " / month";
+  $("monthlyTaxYear").textContent = "−" + money(tax * 12) + " / year";
+
+  $("epfOut").textContent = "−" + money(employeeEpf) + " / month";
+  $("epfYear").textContent = "−" + money(employeeEpf * 12) + " / year";
+
+  $("employerEpfOut").textContent = money(employerEpf) + " / month";
+  $("employerEpfYear").textContent = money(employerEpf * 12) + " / year";
+
+  $("ptOut").textContent = "−" + money(pt) + " / month";
+  $("ptYear").textContent = "−" + money(pt * 12) + " / year";
+
+  $("takeHomeRow").textContent = money(takeHome) + " / month";
+  $("takeHomeYear").textContent = money(takeHome * 12) + " / year";
+
+  // Visual allocation of monthly gross cash.
+  const denominator = gross > 0 ? gross : 1;
+  const net = Math.max(0, takeHome);
+  const deductions = employeeEpf + pt;
+
+  $("netBar").style.width =
+    Math.min(100, net / denominator * 100) + "%";
+
+  $("taxBar").style.width =
+    Math.min(100, Math.max(0, tax) / denominator * 100) + "%";
+
+  $("deductionBar").style.width =
+    Math.min(
+      100,
+      deductions / denominator * 100
+    ) + "%";
+}
+
+[
+  annualSalaryEl,
+  salaryStructureEl,
+  employeeEpfEl,
+  employerEpfEl,
+  ptEl
+].forEach(element => {
+  element.addEventListener("input", update);
+  element.addEventListener("change", update);
+});
+
+update();
+</script>
+</body>
+</html>
